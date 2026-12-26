@@ -2,7 +2,7 @@
 
 **Team:** Souhaib and Ayoub
 
-**Target:** four weeks from December 3, 2026; adjust to the actual deadline.
+**Target:** finish by January 15, 2027, and by January 20 at the latest.
 
 **Current state:** repository skeleton. Gameplay, tooling, and packaging still need implementation.
 
@@ -19,14 +19,25 @@ Build a playable Pac-Man game, test it on a school Linux machine, and prepare bo
 
 ## Roadmap
 
-Complete each playable checkpoint before adding polish. The setup checkpoint belongs at the start of the first week.
+Complete each playable checkpoint before adding polish. The setup checkpoint belongs at the start of phase 1.
 
-| Stage | Souhaib — platform & UI | Ayoub — game logic | Checkpoint |
+| Phase | Souhaib — platform & UI | Ayoub — game logic | Checkpoint |
 |---|---|---|---|
-| Week 1 | Config loader, rendering backend, input, initial art | Maze adapter, reachable tiles, player movement, dots | Walk through a generated maze and collect dots |
-| Week 2 | Menus, HUD, pause, highscores | Ghosts, collisions, lives, score, timer | Play one complete level |
-| Week 3 | End screens, name entry, packaging | At least 10 levels, progression, cheats | Complete game loop; itch.io download works on school Linux |
-| Week 4 | Fix bugs, finish documentation | Fix bugs, finish documentation | Acceptance checks pass; both teammates rehearse the defense |
+| 1. Foundations (Dec 26 – Jan 1) | Tooling and CI, config loader, graphics wrapper, window and main loop | Shared types, maze grid (handmade maze first), A-Maze-ing notes and loader | A window opens; a maze prints in the terminal with every spawn and dot reachable |
+| 2. Playable level (Jan 2 – 7) | Sprites, maze and character drawing, keyboard input, HUD, "Coward" ghost | Movement, dots, base ghost and three personalities, collisions, lives, score, timer | Play one complete level |
+| 3. Full game (Jan 8 – 12) | Main menu, instructions, highscore screen, end screens with name entry, cheat keys, first itch.io build | At least 10 levels, difficulty, cheat logic, highscore storage, pause screen | Complete game loop, from menu to saved highscore |
+| 4. Ship and rehearse (Jan 13 – 15) | README (instructions, configuration, MLX table), timeline, final itch.io build | README (maze, implementation, highscores), `risks.md` | Acceptance checks pass; the itch.io download works on school Linux; both teammates rehearse the defense |
+
+January 16 – 20 is spare time for slips and bug fixes.
+
+### Who waits for whom
+
+- **Before splitting up:** agree on `types.py`, the config fields, and the `Game` interface together.
+- **Maze loader (Ayoub):** needs the assigned A-Maze-ing package. Use the handmade maze until it arrives.
+- **Game screen (Souhaib):** uses `FakeGame` until the real `Game` works.
+- **"Coward" ghost (Souhaib):** needs Ayoub's base ghost class.
+- **Highscore and end screens (Souhaib):** need Ayoub's highscore storage.
+- **Pause screen (Ayoub):** needs Souhaib's `SceneManager`.
 
 ## What must ship
 

@@ -178,6 +178,8 @@ Until the real classes exist, each of us codes against a **fake**: Souhaib uses 
 
 The split follows the Model–View boundary. **Ayoub** owns *the rules of the world* (deep, algorithmic). **Souhaib** owns *everything around it*: input/output, screens, data files, shipping (broad, many smaller pieces).
 
+Two exceptions: Ayoub takes highscore storage (A9) to balance the load, and each of us builds one small piece in the other's half (A10, S9) to prepare for the recode step.
+
 ### Souhaib: Platform, UI & Release
 
 | # | Task | Done when… |
@@ -186,10 +188,10 @@ The split follows the Model–View boundary. **Ayoub** owns *the rules of the wo
 | S2 | **`config.py`**: strip `#` (and `//`) comment lines while leaving `#` inside strings alone; schema table `{key: (type, default, min, max)}`; clamp + log warnings; ignore unknown keys; argv check in `pac-man.py` | pytest covers missing file, bad JSON, wrong types, negatives, unknown keys, empty `levels` |
 | S3 | **`render/backend.py`**: the MLX-shaped wrapper + `App` main loop (fixed timestep) + `SceneManager` | A window opens, scenes switch, ESC works, no other module imports pygame |
 | S4 | **Art**: our own pixel-art sprites (player × 4 directions × 2–3 frames, 4 ghost colors, frightened + blinking, eyes, dots), a free OFL pixel font, palette | Assets are in `assets/` with their licence noted |
-| S5 | **Scenes**: main menu, instructions, highscores view, `playing.py` (maze/dots/entities/HUD), pause overlay, level-transition banner, end screen (Game over / Victory) with name entry limited to 10 alphanumeric/space characters | The full game loop works with `FakeGame`, then with the real `Game` |
-| S6 | **`highscores.py`**: load (missing file → empty, corrupted → back it up as `.bak` and start empty), validate every entry, keep the top 10, **atomic save** (temp file + `os.replace`) | pytest covers corrupted/edited files, ties, the 11th score, invalid names |
+| S5 | **Scenes**: main menu, instructions, highscores view, `playing.py` (maze/dots/entities/HUD), level-transition banner, end screen (Game over / Victory) with name entry limited to 10 alphanumeric/space characters | The full game loop works with `FakeGame`, then with the real `Game` |
 | S7 | **Packaging**: `pacman.spec`, `make package`, a launcher (`run.sh` / `run.bat`) that passes `config.json`, `HOW_TO_PLAY.txt` in the package, CI job building Linux/macOS/Windows, itch.io page (free, not publicly listed) uploaded with `butler` | A build downloaded from itch.io runs **on a 42 Linux machine** |
-| S8 | README: Instructions, Configuration (every key + default), Highscore, MLX-equivalence table | |
+| S8 | README: Instructions, Configuration (every key + default), MLX-equivalence table | |
+| S9 | **"Coward" ghost** in `ghost_ai.py`, built on Ayoub's base ghost class: chases when far, flees to its corner when close | pytest covers both behaviors and the switch between them |
 
 ### Ayoub: Game Engine & AI
 
@@ -199,10 +201,12 @@ The split follows the Model–View boundary. **Ayoub** owns *the rules of the wo
 | A2 | **`maze_loader.py` + `maze.py`**: adapter that calls the package, cell→tile conversion, flood fill, spawn placement (center + 4 corners), generator errors caught → retry with a new seed, then a clean error | pytest with a **fake generator** (works even if the package changes) covering the closed "42" area, tiny mazes and a generator crash |
 | A3 | **`level.py`**: pacgums on reachable tiles, super-pacgums in the corners, level timer | |
 | A4 | **`entity.py` / `player.py`**: tile movement + interpolation, input buffering, wall blocking, speed in tiles/s | The player moves smoothly and turns precisely at corners |
-| A5 | **`ghost.py` / `ghost_ai.py`**: modes (scatter/chase/frightened/eaten), 4 personalities, BFS targeting, respawn timer, speed per level | Ghosts feel distinct; frightened ghosts flee; eaten ghosts return and respawn |
+| A5 | **`ghost.py` / `ghost_ai.py`**: modes (scatter/chase/frightened/eaten), base ghost class, 3 personalities (Hunter, Ambusher, Wanderer; Souhaib adds Coward in S9), BFS targeting, respawn timer, speed per level | Ghosts feel distinct; frightened ghosts flee; eaten ghosts return and respawn |
 | A6 | **`game.py`**: collisions, scoring (X/Y/Z from config, never decreasing), lives + respawn, time-up rule, level progression (level 1 = fixed seed, then random), ≥ 10 levels, difficulty scaling, `GameEvent`s for the UI | pytest: score is monotonic, game over at 0 lives, victory after the last level, lives/score kept between levels |
 | A7 | **Cheat mode** logic (`apply_cheat`) + Souhaib's HUD indicator | Every cheat works from the keyboard |
-| A8 | README: Maze Generation, Implementation | |
+| A8 | README: Maze Generation, Implementation, Highscore | |
+| A9 | **`highscores.py`**: load (missing file → empty, corrupted → back it up as `.bak` and start empty), validate every entry, keep the top 10, **atomic save** (temp file + `os.replace`) | pytest covers corrupted/edited files, ties, the 11th score, invalid names |
+| A10 | **`scenes/pause.py`**: pause overlay with Resume / Main menu, built on Souhaib's `SceneManager` | The game freezes while paused, resumes exactly where it stopped, and can return to the main menu |
 
 ### Shared (both)
 
@@ -223,10 +227,10 @@ Owners of the PM documents: `timeline.md` + progress tracking (**Souhaib**), `ri
 | The assigned A-Maze-ing package has an awkward API, bugs or slow generation | Blocks every level | Study it on Day 1. Adapter layer + fake generator for tests. Wrap every call (catch, retry with a new seed, then a clean error). It is reinstalled at the defense, so **never patch it** | Ayoub |
 | Evaluator challenges the "MLX-equivalent" rule | Project rejected | Single `render/backend.py` importing pygame, forbidden-API list, mapping table in the README. A grep check in CI: `pygame` imported only under `render/` | Souhaib |
 | Unreachable cells (the "42" pattern, closed areas) | Level can't be won, or spawn inside a wall | Flood fill + nearest-reachable placement + tests | Ayoub |
-| Packaging: PyInstaller can't cross-compile; reviewers are on Linux; a frozen app can't write next to itself | Build fails at the defense | Build Linux in CI from week 3. Test the itch download on a school machine. Highscore path resolved relative to the config. `make package` documented | Souhaib |
+| Packaging: PyInstaller can't cross-compile; reviewers are on Linux; a frozen app can't write next to itself | Build fails at the defense | Build Linux in CI from phase 3. Test the itch download on a school machine. Highscore path resolved relative to the config. `make package` documented | Souhaib |
 | Python version mismatch (Python 3.15 on the Mac vs 3.10–3.12 at school) | Crashes at school | Use only 3.10 syntax; CI matrix includes 3.10 | Souhaib |
 | Config is changed live during the defense | Crash or traceback | Schema-driven validation + tests with garbage configs; `try/except` around the top level of `main` as a last resort that prints a clean message | Souhaib |
-| One of us can't explain the other's code at the recode step | Fail | Mandatory cross-review, weekly teach-back, rehearsal in week 4 | Both |
+| One of us can't explain the other's code at the recode step | Fail | Mandatory cross-review, weekly teach-back, rehearsal in phase 4 | Both |
 | Integration pain between Model and View | Late slip | Interfaces frozen on Day 2, fakes on both sides, integration at every milestone | Both |
 | Copyright / trademark issues on the public itch.io page | Page taken down | Only our own sprites and font (OFL); no original arcade assets; use our own title on the itch page | Souhaib |
 | Scope creep (polish before features) | Missing must-haves | MoSCoW above; no "Could" work before M3 | Both |
