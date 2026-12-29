@@ -64,6 +64,7 @@ def read_config(path: str) -> dict[str, Any]:
         raise ConfigError(f"{path} must contain a JSON object")
     return data
 
+
 def get_number(data: dict[str, Any], key: str, default: float,
                low: float, high: float) -> float:
     """Return a number between low and high, or the default."""
@@ -81,6 +82,7 @@ def get_number(data: dict[str, Any], key: str, default: float,
         return limit
     return float(value)
 
+
 def get_int(data: dict[str, Any], key: str, default: int,
             low: int, high: int) -> int:
     """Return a whole number between low and high, or the default."""
@@ -89,6 +91,7 @@ def get_int(data: dict[str, Any], key: str, default: int,
         return default
     return int(get_number(data, key, default, low, high))
 
+
 def get_filename(data: dict[str, Any], key: str, default: str) -> str:
     """Return a text value that isn't empty, or the default."""
     value = data.get(key)
@@ -96,6 +99,7 @@ def get_filename(data: dict[str, Any], key: str, default: str) -> str:
         logger.warning("%s is missing or invalid, using %s", key, default)
         return default
     return value
+
 
 def build_levels(data: dict[str, Any]) -> tuple[LevelConfig, ...]:
     """Build every level and add the missing ones up to MIN_LEVELS."""
@@ -120,6 +124,7 @@ def build_levels(data: dict[str, Any]) -> tuple[LevelConfig, ...]:
             logger.warning("level %d: using built-in settings", i + 1)
             levels.append(LevelConfig(size, size, max_time, speed))
     return tuple(levels)
+
 
 def load_config(path: str) -> GameConfig:
     """Read, check and return the whole configuration."""
