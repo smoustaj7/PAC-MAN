@@ -3,6 +3,8 @@
 from pacman.log import logcall
 import sys
 from pacman.config import ConfigError, load_config
+from pacman.app import App
+from pacman.render.backend import BackendError
 
 
 def main() -> int:
@@ -16,7 +18,12 @@ def main() -> int:
     except ConfigError as e:
         print(f"Error: {e}")
         return 1
-    print(game_config)
+    app = App(game_config)
+    try:
+        app.run()
+    except BackendError as e:
+        print(f"Error: {e}")
+        return 1
     return 0
 
 
