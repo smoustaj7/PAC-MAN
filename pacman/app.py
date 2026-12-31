@@ -1,27 +1,35 @@
+"""Application and main loop."""
+
+from pacman.config import GameConfig
 from .render.backend import WindowBackend
-from pygame import error as PyGameExitError, KEYDOWN, QUIT, K_ESCAPE
+
+
+WINDOW_WIDTH = 1500
+WINDOW_HEIGHT = 900
 
 
 class App:
-    def __init__(self):
-        self.window = WindowBackend()
+    """The game application: owns the window and runs the main loop."""
 
-    def run(self):
+    def __init__(self, game_config: GameConfig) -> None:
+        """Keep the configuration and prepare the window."""
+        self.window = WindowBackend()
+        self.config = game_config
+
+    def run(self) -> None:
+        """Run the main loop until the player quits."""
         try:
-            self.window.open(1500, 900, "Pac-Man")
+            self.window.open(
+                WINDOW_WIDTH,
+                WINDOW_HEIGHT,
+                "Pac-Man"
+                )
             while self.window.is_open:
                 events = self.window.poll()
                 for event in events:
-                    if event.type == QUIT or (event.type == KEYDOWN and event.key == K_ESCAPE):
+                    if event == "quit" or event == "escape":
                         self.window.is_open = False
                 self.window.clear()
                 self.window.present()
-        except PyGameExitError:
-            print("Game closed")
         finally:
             self.window.close()
-
-
-if __name__ == "__main__":
-    app = App()
-    app.run()
